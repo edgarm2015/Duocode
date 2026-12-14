@@ -1,0 +1,195 @@
+/*! Duocode v1.0 — the quirky emoji system. Add to any page:
+ *  <script src="duocode/duocode.js" data-auto></script>
+ *  data-auto turns every emoji and Duocode code on the page into Duocode art, including text added later.
+ *  Or call Duocode.render(element) / Duocode.toHTML("hi D+02") yourself.
+ *  Codes: D+ emoji · D- symbol · D~ animated · D* giant · D=a+b combo · :name:
+ */
+(function(){
+const SCRIPT = document.currentScript;
+const BASE = (SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/[^/]*$/, "") : "duocode/");
+// Duocode style: the emojis everyone knows, drawn the Duocode way.
+const STYLE = [
+  ["😀","grin"],["😂","joy"],["😍","hearteyes"],["😎","cool"],["🤔","thinking"],["😭","sob"],
+  ["😡","angry"],["🥺","pleading"],["😴","sleeping"],["🤯","mindblown"],["😱","scream"],["😜","wink"],
+  ["👍","thumbsup"],["👏","clap"],["🙏","pray"],["💪","muscle"],["👋","wave"],["✌","peace"],
+  ["❤","heart"],["🔥","fire"],["✨","sparkles"],["⭐","star"],["🎉","party"],["💯","100"],
+  ["🐶","dog"],["🐱","cat"],["🐸","frog"],["🦆","duck"],["👻","ghost"],["🤖","robot"],
+  ["🍕","pizza"],["🍩","donut"],["🚀","rocket"],["🌈","rainbow"],["🏆","trophy"],["💀","skull"],
+  ["🤞","crossed"],["🫠","melting"],["🥰","hearts"],["😤","huff"],["🙄","eyeroll"],["😏","smirk"],
+  ["🤡","clown"],["🫡","salute"],["😅","sweat"],["🥲","smiletear"],["😬","grimace"],["🤩","starstruck"],
+  ["👀","eyes"],["💅","nails"],["🤝","handshake"],["👉","point"],["👌","ok"],["🫶","hearthands"],
+  ["💔","broken"],["💖","sparkleheart"],["⚡","zap"],["🌟","glow"],["💥","boom"],["💤","zzz"],
+  ["🐵","monkey"],["🦄","unicorn"],["🐢","turtle"],["🐧","penguin"],["🦋","butterfly"],["👽","alien"],
+  ["🍔","burger"],["🍟","fries"],["🍦","softserve"],["☕","coffee"],["🎮","controller"],["🎂","cake"]];
+// Duocode exclusives: emojis that only exist in Duocode.
+const EXCL = ["blobduo","melty","smugcube","moonwink","raincloud","dizzystar",
+  "coolduck","axolotl","froggo","catloaf","rocketsnail","flameking",
+  "halfheart","bolt","flame","slice","sprinkles","gamepad",
+  "wand","gem","duorocket","crown","cup","note",
+  "bigcookie","planet","arc","shroom","cactus","icecream",
+  "flowerskull","eyeball","battery","bomb","propbot","nervouspotato"];
+// Symbols block: D-01 and up.
+const SYM = [
+  ["➡","right"],["⬅","left"],["⬆","up"],["⬇","down"],["🔄","refresh"],["↩","return"],
+  ["✅","check"],["❌","cross"],["❓","question"],["❗","exclaim"],["⚠","warning"],["🚫","noentry"],
+  ["➕","plus"],["➖","minus"],["✖","times"],["➗","divide"],["🟰","equals"],["♾","infinity"],
+  ["♠","spade"],["♣","club"],["♦","diamondsuit"],["♥","heartsuit"],["☮","peacesign"],["☯","yinyang"],
+  ["🎵","notes"],["⚙","gear"],["🔒","lock"],["🔑","key"],["💡","bulb"],["🔔","bell"],
+  ["⭕","ring"],["🔺","triangle"],["🟦","square"],["🟢","circle"],["💬","speech"],["💲","dollar"]];
+// Food block: D+200 and up.
+const FOOD = [
+  ["🍎","apple"],["🍌","banana"],["🍓","strawberry"],["🍉","watermelon"],["🍇","grapes"],["🍒","cherries"],
+  ["🍑","peach"],["🍍","pineapple"],["🥑","avocado"],["🌽","corn"],["🥕","carrot"],["🌶","chili"],
+  ["🌭","hotdog"],["🌮","taco"],["🌯","burrito"],["🍣","sushi"],["🍜","ramen"],["🍝","spaghetti"],
+  ["🍳","egg"],["🥞","pancakes"],["🥐","croissant"],["🍞","bread"],["🧀","cheese"],["🥓","bacon"],
+  ["🍪","cookie"],["🧁","cupcake"],["🍫","chocolate"],["🍬","candy"],["🍭","lollipop"],["🍿","popcorn"],
+  ["🥤","soda"],["🧋","bubbletea"],["🍵","tea"],["🧃","juicebox"],["🍯","honey"],["🥨","pretzel"],
+  ["🧅","onion"],["🧄","garlic"],["🍅","tomato"],["🥔","potato"],["🥦","broccoli"],["🥒","cucumber"],
+  ["🍋","lemon"],["🍊","orange"],["🍐","pear"],["🥥","coconut"],["🥝","kiwi"],["🫐","blueberries"],
+  ["🥭","mango"],["🍆","eggplant"],["🍄","mushroom"],["🫑","bellpepper"],["🥬","lettuce"],["🥜","peanuts"],
+  ["🥗","salad"],["🥪","sandwich"],["🥯","bagel"],["🧇","waffle"],["🥖","baguette"],["🍗","drumstick"],
+  ["🥩","steak"],["🍤","shrimp"],["🥟","dumpling"],["🍱","bento"],["🍛","curry"],["🍚","rice"],
+  ["🍰","shortcake"],["🥧","pie"],["🍼","bottle"],["🥛","milk"],["🍧","shavedice"],["🧂","salt"]];
+const pad2 = n => String(n).padStart(2,"0");
+const DUO = [
+  ...STYLE.map(([ch,name],i) => ({ n:i+1, code:"D+"+pad2(i+1), ch, name, src:BASE+`emoji/s/${pad2(i+1)}.webp` })),
+  ...SYM.map(([ch,name],i) => ({ n:-(i+1), code:"D-"+pad2(i+1), ch, name, block:"sym", src:BASE+`emoji/y/${pad2(i+1)}.webp` })),
+  ...FOOD.map(([ch,name],i) => ({ n:200+i, code:"D+"+(200+i), ch, name, block:"food", src:BASE+`emoji/f/${pad2(i+1)}.webp` })),
+  // Exclusives live at D+100 and up. D+100 is pord, the secret third temperature.
+  { n:100, code:"D+100", ch:null, name:"pord", src:BASE+"emoji/e/37.webp" },
+  ...EXCL.map((name,i) => ({ n:101+i, code:"D+"+(101+i), ch:null, name, src:BASE+`emoji/e/${pad2(i+1)}.webp` })),
+];
+const byNum = Object.fromEntries(DUO.map(d => [d.n, d]));
+const byName = Object.fromEntries(DUO.map(d => [d.name, d]));
+const strip = e => e.replace(/[\uFE0F\u200D]|\p{Emoji_Modifier}/gu, "");
+const byChar = Object.fromEntries(DUO.filter(d => d.ch).map(d => [strip(d.ch), d]));
+// Tokens: D=a+b combo, D+ D- D~ D* codes, :name:, any non-Duocode emoji (blocked), plain text.
+// D+ emoji, D- symbol, D~ animated emoji, D* giant emoji, D=a+b two emojis fused half and half.
+const TOKEN = /[dD]=(\d{1,3})\+(\d{1,3})(?!\d)|[dD]([+\-~*])(\d{1,3})(?!\d)|:([a-z0-9]+):|([\u{1F1E6}-\u{1F1FF}]{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*)/gu;
+
+function parse(text){
+  const parts = []; let last = 0, m;
+  TOKEN.lastIndex = 0;
+  while ((m = TOKEN.exec(text))){
+    if (m.index > last) parts.push({t:"text", v:text.slice(last, m.index)});
+    if (m[1] !== undefined){
+      const a = byNum[+m[1]], b = byNum[+m[2]];
+      parts.push(a && b ? {t:"duo", d:a, d2:b} : {t:"bad", v:m[0]});
+    } else if (m[3] !== undefined){
+      const sign = m[3], n = +m[4];
+      const d = byNum[sign === "-" ? -n : n];
+      parts.push(d ? {t:"duo", d, anim: sign === "~", big: sign === "*"} : {t:"bad", v:m[0]});
+    } else if (m[5] !== undefined){
+      const d = byName[m[5]];
+      parts.push(d ? {t:"duo", d} : {t:"text", v:m[0]});
+    } else {
+      const d = byChar[strip(m[6])];
+      parts.push(d ? {t:"duo", d} : {t:"nope", v:m[6]});
+    }
+    last = TOKEN.lastIndex;
+  }
+  if (last < text.length) parts.push({t:"text", v:text.slice(last)});
+  return parts;
+}
+
+
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// Build a DOM node for one parsed part (null for plain text).
+function node(p){
+  if (p.t === "duo"){
+    let el;
+    if (p.d2){
+      el = document.createElement("span"); el.className = "duocode duocode-combo";
+      for (const d of [p.d, p.d2]){ const i = new Image(); i.src = d.src; i.alt = ""; i.draggable = false; el.appendChild(i); }
+      el.title = `D=${p.d.n}+${p.d2.n}`; el.setAttribute("role","img"); el.setAttribute("aria-label", `${p.d.name} ${p.d2.name}`);
+    } else {
+      el = new Image(); el.src = p.d.src; el.alt = p.d.ch || `:${p.d.name}:`; el.title = `${p.d.code} :${p.d.name}:`;
+      el.className = "duocode"; el.draggable = false;
+    }
+    if (p.big) el.classList.add("duocode-big");
+    if (p.anim) el.classList.add("duocode-anim", "duocode-a" + (Math.abs(p.d.n) % 5));
+    return el;
+  }
+  if (p.t === "nope"){ const s = document.createElement("span"); s.className = "duocode-nope"; s.title = "Not in Duocode yet"; return s; }
+  if (p.t === "bad"){ const s = document.createElement("span"); s.className = "duocode-bad"; s.textContent = p.v; return s; }
+  return null;
+}
+
+function fragment(text){
+  const f = document.createDocumentFragment();
+  for (const p of parse(text)){ const n = node(p); f.appendChild(n || document.createTextNode(p.v)); }
+  return f;
+}
+
+function toHTML(text){
+  const box = document.createElement("div"); box.appendChild(fragment(text)); return box.innerHTML;
+}
+
+const SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT|CODE|PRE|NOSCRIPT|SELECT|OPTION|SVG|CANVAS)$/;
+function render(root = document.body){
+  if (!root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(n){
+      for (let p = n.parentNode; p && p !== root.parentNode; p = p.parentNode){
+        if (p.nodeType === 1 && (SKIP.test(p.nodeName.toUpperCase()) || p.isContentEditable || p.hasAttribute("data-duocode-skip"))) return NodeFilter.FILTER_REJECT;
+      }
+      TOKEN.lastIndex = 0;
+      return TOKEN.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+    }
+  });
+  const hits = []; while (walker.nextNode()) hits.push(walker.currentNode);
+  for (const n of hits) n.parentNode && n.parentNode.replaceChild(fragment(n.nodeValue), n);
+}
+
+function injectCSS(){
+  if (document.getElementById("duocode-css")) return;
+  const st = document.createElement("style"); st.id = "duocode-css";
+  st.textContent = `
+.duocode{width:1.35em;height:1.35em;vertical-align:-.3em;margin:0 .03em;display:inline-block;object-fit:contain}
+.duocode-combo{position:relative}
+.duocode-combo img{position:absolute;inset:0;width:100%;height:100%}
+.duocode-combo img:first-child{clip-path:inset(0 50% 0 0)}
+.duocode-combo img:last-child{clip-path:inset(0 0 0 50%)}
+.duocode-big{width:3em;height:3em;vertical-align:-1em}
+.duocode-anim{animation:var(--duocode-a) 1.1s ease-in-out infinite;transform-origin:50% 80%}
+.duocode-a0{--duocode-a:duocode-wiggle}.duocode-a1{--duocode-a:duocode-bounce}.duocode-a2{--duocode-a:duocode-spin;transform-origin:50% 50%}.duocode-a3{--duocode-a:duocode-pulse;transform-origin:50% 50%}.duocode-a4{--duocode-a:duocode-shake}
+@keyframes duocode-wiggle{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+@keyframes duocode-bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-.4em) scaleY(1.05)}60%{transform:translateY(0) scaleY(.9)}}
+@keyframes duocode-spin{to{transform:rotate(360deg)}}
+@keyframes duocode-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+@keyframes duocode-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-.12em)}40%,80%{transform:translateX(.12em)}}
+@media (prefers-reduced-motion:reduce){.duocode-anim{animation-duration:3s}}
+.duocode-nope{display:inline-block;width:1.2em;height:1.2em;border-radius:.3em;background:#ff4d6d;vertical-align:-.2em;margin:0 .03em;position:relative}
+.duocode-nope::after{content:"";position:absolute;inset:18% 44%;background:#fff;transform:rotate(45deg);border-radius:3px}
+.duocode-bad{color:#ff4d6d;text-decoration:line-through wavy}`;
+  (document.head || document.documentElement).appendChild(st);
+}
+injectCSS();
+
+function auto(root = document.body){
+  render(root);
+  let busy = false;
+  const mo = new MutationObserver(muts => {
+    if (busy) return; busy = true;
+    try {
+      for (const m of muts){
+        if (m.type === "characterData") m.target.parentNode && render(m.target.parentNode);
+        else for (const n of m.addedNodes){
+          if (n.nodeType === 3 && n.parentNode) render(n.parentNode);
+          else if (n.nodeType === 1 && !n.classList.contains("duocode") && !n.classList.contains("duocode-combo")) render(n);
+        }
+      }
+    } finally { busy = false; }
+  });
+  mo.observe(root, {childList:true, subtree:true, characterData:true});
+  return () => mo.disconnect();
+}
+
+window.Duocode = { version: "1.0", list: DUO, STYLE, SYM, FOOD, EXCL, byNum, byName, byChar, pad2, parse, toHTML, fragment, render, auto, TOKEN };
+
+if (SCRIPT && SCRIPT.hasAttribute("data-auto")){
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => auto());
+  else auto();
+}
+})();
