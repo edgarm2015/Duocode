@@ -25,7 +25,7 @@ Every emoji and Duocode code on the page becomes Duocode art, including text add
 | `D=a+b` | combo, half and half | `D=02+20` 😂🔥 |
 | `:name:` | by name | `:pord:` |
 
-Blocks: `D+01` everyday emojis · `D+100` Duocode exclusives (D+100 is pord, the secret third temperature; D+137 is pord triple banana split hot dog sauce) · `D+200` food · `D-01` symbols · `D#01` chess moves: brilliant, great, best, excellent, good, book, inaccuracy, mistake, blunder, miss, checkmate, forced, plus the fan-made blorne (D#13, so bad it breaks the physics of chess) and spectacular (D#14).
+Blocks: `D+01` everyday emojis · `D+100` Duocode exclusives (D+100 is pord, the secret third temperature; D+137 is pord triple banana split hot dog sauce) · `D+200` food · `D-01` symbols · `D#01` chess moves: brilliant, great, best, excellent, good, book, inaccuracy, mistake, blunder, miss, checkmate, forced, plus the fan-made blorne (D#13, so bad it breaks the physics of chess, purple with the curly symbol) and spectacular (D#14).
 
 ## For games and apps
 
