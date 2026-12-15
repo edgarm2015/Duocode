@@ -1,4 +1,4 @@
-/*! Duocode v1.6 — the quirky emoji system. Add to any page:
+/*! Duocode v1.7 — the quirky emoji system. Add to any page:
  *  <script src="duocode/duocode.js" data-auto></script>
  *  data-auto turns every emoji and Duocode code on the page into Duocode art, including text added later.
  *  Or call Duocode.render(element) / Duocode.toHTML("hi D+02") yourself.
@@ -8,7 +8,7 @@
 (function(){
 const SCRIPT = document.currentScript;
 const BASE = (SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/[^/]*$/, "") : "duocode/");
-const VERSION = "1.6";
+const VERSION = "1.7";
 // Duocode style: the emojis everyone knows, drawn the Duocode way.
 const STYLE = [
   ["😀","grin"],["😂","joy"],["😍","hearteyes"],["😎","cool"],["🤔","thinking"],["😭","sob"],
@@ -74,6 +74,8 @@ const DUO = [
   ...CHESS.map((name,i) => ({ n:1000+i+1, code:"D#"+pad2(i+1), ch:null, name, block:"chess", src:BASE+`emoji/c/${pad2(i+1)}.webp` })),
   // D+137: pord triple banana split hot dog sauce, invented by hsrelo. Cooked at pleccative 379 pord celsius until purple.
   { n:137, code:"D+137", ch:null, name:"pordsplit", src:BASE+"emoji/e/38.webp" },
+  // D+138: flappy mozzarella stick, by hsrelo. It's a mozzarella stick. It has wings.
+  { n:138, code:"D+138", ch:null, name:"flappymozz", src:BASE+"emoji/e/39.webp" },
 ];
 // New version, new picture addresses, so browsers never show an outdated emoji.
 for (const d of DUO) d.src += "?v=" + VERSION;
@@ -117,7 +119,7 @@ function parse(text){
 
 
 // Most emojis get one of five moves; some get their own special one.
-const SPECIAL_ANIM = { eyes: "look", blorne: "a4", spectacular: "a3" };
+const SPECIAL_ANIM = { eyes: "look", blorne: "a4", spectacular: "a3", flappymozz: "flap" };
 const animFor = d => SPECIAL_ANIM[d.name] || "a" + (Math.abs(d.n) % 5);
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -190,6 +192,8 @@ function injectCSS(){
 .duocode-big{width:3em;height:3em;vertical-align:-1em}
 .duocode-anim{animation:var(--duocode-a) 1.1s ease-in-out infinite;transform-origin:50% 80%}
 .duocode-a0{--duocode-a:duocode-wiggle}.duocode-a1{--duocode-a:duocode-bounce}.duocode-a2{--duocode-a:duocode-spin;transform-origin:50% 50%}.duocode-a3{--duocode-a:duocode-pulse;transform-origin:50% 50%}.duocode-a4{--duocode-a:duocode-shake}
+.duocode-flap{--duocode-a:duocode-flap;animation-duration:.9s;animation-timing-function:linear;transform-origin:50% 50%}
+@keyframes duocode-flap{0%{transform:translateY(.1em) rotate(18deg)}18%{transform:translateY(-.45em) rotate(-22deg)}45%{transform:translateY(-.5em) rotate(-8deg)}100%{transform:translateY(.1em) rotate(22deg)}}
 .duocode-look{--duocode-a:duocode-look;animation-duration:1.6s;transform-origin:50% 50%}
 @keyframes duocode-look{0%,38%{transform:scaleX(1)}50%,88%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
 @keyframes duocode-wiggle{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
