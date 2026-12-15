@@ -1,4 +1,4 @@
-/*! Duocode v1.5 — the quirky emoji system. Add to any page:
+/*! Duocode v1.6 — the quirky emoji system. Add to any page:
  *  <script src="duocode/duocode.js" data-auto></script>
  *  data-auto turns every emoji and Duocode code on the page into Duocode art, including text added later.
  *  Or call Duocode.render(element) / Duocode.toHTML("hi D+02") yourself.
@@ -8,7 +8,7 @@
 (function(){
 const SCRIPT = document.currentScript;
 const BASE = (SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/[^/]*$/, "") : "duocode/");
-const VERSION = "1.5";
+const VERSION = "1.6";
 // Duocode style: the emojis everyone knows, drawn the Duocode way.
 const STYLE = [
   ["😀","grin"],["😂","joy"],["😍","hearteyes"],["😎","cool"],["🤔","thinking"],["😭","sob"],
@@ -22,7 +22,14 @@ const STYLE = [
   ["👀","eyes"],["💅","nails"],["🤝","handshake"],["👉","point"],["👌","ok"],["🫶","hearthands"],
   ["💔","broken"],["💖","sparkleheart"],["⚡","zap"],["🌟","glow"],["💥","boom"],["💤","zzz"],
   ["🐵","monkey"],["🦄","unicorn"],["🐢","turtle"],["🐧","penguin"],["🦋","butterfly"],["👽","alien"],
-  ["🍔","burger"],["🍟","fries"],["🍦","softserve"],["☕","coffee"],["🎮","controller"],["🎂","cake"]];
+  ["🍔","burger"],["🍟","fries"],["🍦","softserve"],["☕","coffee"],["🎮","controller"],["🎂","cake"],
+  // Sea & phone batch (for SUNKSHIP): D+73 and up.
+  ["📶","signal"],["🌊","wave"],["📞","phone"],["📷","camera"],["📸","flash"],["🖼","picture"],
+  ["🛍","shopping"],["💳","card"],["🌐","globe"],["🧮","abacus"],["🐝","bee"],["🚢","ship"],
+  ["🫧","bubbles"],["🪣","bucket"],["🐟","fish"],["🦀","crab"],["🐙","octopus"],["🐳","whale"],
+  ["🦈","shark"],["🏝","island"],["⚓","anchor"],["⛵","sailboat"],["🌴","palm"],["🧭","compass"],
+  ["🐠","tropicalfish"],["🐡","blowfish"],["🦞","lobster"],["🦐","prawn"],["🐚","shell"],["🪸","coral"],
+  ["⛱","umbrella"],["🛟","lifering"],["🌅","sunset"],["📱","smartphone"],["💰","moneybag"],["","treasure"]];
 // Duocode exclusives: emojis that only exist in Duocode.
 const EXCL = ["blobduo","melty","smugcube","moonwink","raincloud","dizzystar",
   "coolduck","axolotl","froggo","catloaf","rocketsnail","flameking",
