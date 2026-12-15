@@ -1,13 +1,14 @@
-/*! Duocode v1.4.1 — the quirky emoji system. Add to any page:
+/*! Duocode v1.5 — the quirky emoji system. Add to any page:
  *  <script src="duocode/duocode.js" data-auto></script>
  *  data-auto turns every emoji and Duocode code on the page into Duocode art, including text added later.
  *  Or call Duocode.render(element) / Duocode.toHTML("hi D+02") yourself.
+ *  Font: D"hello" for glossy letters, or font-family: Duocode in CSS.
  *  Codes: D+ emoji · D# chess move · D- symbol · D~ animated · D* giant · D=a+b combo · :name:
  */
 (function(){
 const SCRIPT = document.currentScript;
 const BASE = (SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/[^/]*$/, "") : "duocode/");
-const VERSION = "1.4.1";
+const VERSION = "1.5";
 // Duocode style: the emojis everyone knows, drawn the Duocode way.
 const STYLE = [
   ["😀","grin"],["😂","joy"],["😍","hearteyes"],["😎","cool"],["🤔","thinking"],["😭","sob"],
@@ -69,13 +70,16 @@ const DUO = [
 ];
 // New version, new picture addresses, so browsers never show an outdated emoji.
 for (const d of DUO) d.src += "?v=" + VERSION;
+// Duocode font: D"any text" draws it in glossy Duocode letters. Lowercase uses the capitals.
+const FONT_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789£§[]€°×=?!@#$%&*()+-/<>{}~^:;,._|'\"÷";
+const fontSrc = ch => BASE + "emoji/t/u" + ch.codePointAt(0).toString(16).padStart(4,"0") + ".webp?v=" + VERSION;
 const byNum = Object.fromEntries(DUO.map(d => [d.n, d]));
 const byName = Object.fromEntries(DUO.map(d => [d.name, d]));
 const strip = e => e.replace(/[\uFE0F\u200D]|\p{Emoji_Modifier}/gu, "");
 const byChar = Object.fromEntries(DUO.filter(d => d.ch).map(d => [strip(d.ch), d]));
 // Tokens: D=a+b combo, D+ D- D~ D* codes, :name:, any non-Duocode emoji (blocked), plain text.
 // D+ emoji, D- symbol, D~ animated emoji, D* giant emoji, D=a+b two emojis fused half and half.
-const TOKEN = /[dD]=(\d{1,3})\+(\d{1,3})(?!\d)|[dD]([+\-~*#])(\d{1,3})(?!\d)|:([a-z0-9]+):|([\u{1F1E6}-\u{1F1FF}]{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*)/gu;
+const TOKEN = /[dD]"([^"\n]{1,200})"|[dD]=(\d{1,3})\+(\d{1,3})(?!\d)|[dD]([+\-~*#])(\d{1,3})(?!\d)|:([a-z0-9]+):|([\u{1F1E6}-\u{1F1FF}]{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*)/gu;
 
 function parse(text){
   const parts = []; let last = 0, m;
@@ -83,18 +87,20 @@ function parse(text){
   while ((m = TOKEN.exec(text))){
     if (m.index > last) parts.push({t:"text", v:text.slice(last, m.index)});
     if (m[1] !== undefined){
-      const a = byNum[+m[1]], b = byNum[+m[2]];
+      parts.push({t:"font", v:m[1]});
+    } else if (m[2] !== undefined){
+      const a = byNum[+m[2]], b = byNum[+m[3]];
       parts.push(a && b ? {t:"duo", d:a, d2:b} : {t:"bad", v:m[0]});
-    } else if (m[3] !== undefined){
-      const sign = m[3], n = +m[4];
+    } else if (m[4] !== undefined){
+      const sign = m[4], n = +m[5];
       const d = byNum[sign === "-" ? -n : sign === "#" ? 1000 + n : n];
       parts.push(d ? {t:"duo", d, anim: sign === "~", big: sign === "*"} : {t:"bad", v:m[0]});
-    } else if (m[5] !== undefined){
-      const d = byName[m[5]];
+    } else if (m[6] !== undefined){
+      const d = byName[m[6]];
       parts.push(d ? {t:"duo", d} : {t:"text", v:m[0]});
     } else {
-      const d = byChar[strip(m[6])];
-      parts.push(d ? {t:"duo", d} : {t:"nope", v:m[6]});
+      const d = byChar[strip(m[7])];
+      parts.push(d ? {t:"duo", d} : {t:"nope", v:m[7]});
     }
     last = TOKEN.lastIndex;
   }
@@ -122,6 +128,16 @@ function node(p){
     }
     if (p.big) el.classList.add("duocode-big");
     if (p.anim) el.classList.add("duocode-anim", "duocode-" + animFor(p.d));
+    return el;
+  }
+  if (p.t === "font"){
+    const el = document.createElement("span"); el.className = "duocode-text"; el.setAttribute("role","img"); el.setAttribute("aria-label", p.v);
+    for (const raw of p.v){
+      const ch = raw.toUpperCase();
+      if (ch === " "){ const g = document.createElement("span"); g.className = "duocode-gap"; el.appendChild(g); }
+      else if (FONT_CHARS.includes(ch)){ const i = new Image(); i.src = fontSrc(ch); i.alt = ""; i.draggable = false; el.appendChild(i); }
+      else el.appendChild(document.createTextNode(raw));
+    }
     return el;
   }
   if (p.t === "nope"){ const s = document.createElement("span"); s.className = "duocode-nope"; s.title = "Not in Duocode yet"; return s; }
@@ -175,6 +191,10 @@ function injectCSS(){
 @keyframes duocode-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @keyframes duocode-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-.12em)}40%,80%{transform:translateX(.12em)}}
 @media (prefers-reduced-motion:reduce){.duocode-anim{animation-duration:3s}}
+.duocode-text{white-space:nowrap}
+.duocode-text img{height:1.7em;vertical-align:-.45em;margin:0 -.04em}
+.duocode-gap{display:inline-block;width:.45em}
+@font-face{font-family:"Duocode";src:url("${BASE}font/Duocode-Regular.otf?v=${VERSION}") format("opentype");font-display:swap}
 .duocode-nope{display:inline-block;width:1.2em;height:1.2em;border-radius:.3em;background:#ff4d6d;vertical-align:-.2em;margin:0 .03em;position:relative}
 .duocode-nope::after{content:"";position:absolute;inset:18% 44%;background:#fff;transform:rotate(45deg);border-radius:3px}
 .duocode-bad{color:#ff4d6d;text-decoration:line-through wavy}`;
@@ -201,7 +221,7 @@ function auto(root = document.body){
   return () => mo.disconnect();
 }
 
-window.Duocode = { version: VERSION, animFor, CHESS, list: DUO, STYLE, SYM, FOOD, EXCL, byNum, byName, byChar, pad2, parse, toHTML, fragment, render, auto, TOKEN };
+window.Duocode = { version: VERSION, FONT_CHARS, fontSrc, animFor, CHESS, list: DUO, STYLE, SYM, FOOD, EXCL, byNum, byName, byChar, pad2, parse, toHTML, fragment, render, auto, TOKEN };
 
 if (SCRIPT && SCRIPT.hasAttribute("data-auto")){
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => auto());
