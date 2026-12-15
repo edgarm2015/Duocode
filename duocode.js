@@ -1,4 +1,4 @@
-/*! Duocode v1.4 — the quirky emoji system. Add to any page:
+/*! Duocode v1.4.1 — the quirky emoji system. Add to any page:
  *  <script src="duocode/duocode.js" data-auto></script>
  *  data-auto turns every emoji and Duocode code on the page into Duocode art, including text added later.
  *  Or call Duocode.render(element) / Duocode.toHTML("hi D+02") yourself.
@@ -7,6 +7,7 @@
 (function(){
 const SCRIPT = document.currentScript;
 const BASE = (SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/[^/]*$/, "") : "duocode/");
+const VERSION = "1.4.1";
 // Duocode style: the emojis everyone knows, drawn the Duocode way.
 const STYLE = [
   ["😀","grin"],["😂","joy"],["😍","hearteyes"],["😎","cool"],["🤔","thinking"],["😭","sob"],
@@ -66,6 +67,8 @@ const DUO = [
   // D+137: pord triple banana split hot dog sauce, invented by hsrelo. Cooked at pleccative 379 pord celsius until purple.
   { n:137, code:"D+137", ch:null, name:"pordsplit", src:BASE+"emoji/e/38.webp" },
 ];
+// New version, new picture addresses, so browsers never show an outdated emoji.
+for (const d of DUO) d.src += "?v=" + VERSION;
 const byNum = Object.fromEntries(DUO.map(d => [d.n, d]));
 const byName = Object.fromEntries(DUO.map(d => [d.name, d]));
 const strip = e => e.replace(/[\uFE0F\u200D]|\p{Emoji_Modifier}/gu, "");
@@ -198,7 +201,7 @@ function auto(root = document.body){
   return () => mo.disconnect();
 }
 
-window.Duocode = { version: "1.4", animFor, CHESS, list: DUO, STYLE, SYM, FOOD, EXCL, byNum, byName, byChar, pad2, parse, toHTML, fragment, render, auto, TOKEN };
+window.Duocode = { version: VERSION, animFor, CHESS, list: DUO, STYLE, SYM, FOOD, EXCL, byNum, byName, byChar, pad2, parse, toHTML, fragment, render, auto, TOKEN };
 
 if (SCRIPT && SCRIPT.hasAttribute("data-auto")){
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => auto());
