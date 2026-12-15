@@ -24,7 +24,7 @@ Every emoji and Duocode code on the page becomes Duocode art, including text add
 | `D=a+b` | combo, half and half | `D=02+20` 😂🔥 |
 | `:name:` | by name | `:pord:` |
 
-Blocks: `D+01` everyday emojis · `D+100` Duocode exclusives (D+100 is pord, the secret third temperature) · `D+200` food · `D-01` symbols.
+Blocks: `D+01` everyday emojis · `D+100` Duocode exclusives (D+100 is pord, the secret third temperature; D+137 is pord triple banana split hot dog sauce) · `D+200` food · `D-01` symbols.
 
 ## For games and apps
 

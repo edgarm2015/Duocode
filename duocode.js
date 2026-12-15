@@ -1,4 +1,4 @@
-/*! Duocode v1.1 — the quirky emoji system. Add to any page:
+/*! Duocode v1.2 — the quirky emoji system. Add to any page:
  *  <script src="duocode/duocode.js" data-auto></script>
  *  data-auto turns every emoji and Duocode code on the page into Duocode art, including text added later.
  *  Or call Duocode.render(element) / Duocode.toHTML("hi D+02") yourself.
@@ -58,6 +58,8 @@ const DUO = [
   // Exclusives live at D+100 and up. D+100 is pord, the secret third temperature.
   { n:100, code:"D+100", ch:null, name:"pord", src:BASE+"emoji/e/37.webp" },
   ...EXCL.map((name,i) => ({ n:101+i, code:"D+"+(101+i), ch:null, name, src:BASE+`emoji/e/${pad2(i+1)}.webp` })),
+  // D+137: pord triple banana split hot dog sauce, invented by hsrelo. Cooked at pleccative 379 pord celsius until purple.
+  { n:137, code:"D+137", ch:null, name:"pordsplit", src:BASE+"emoji/e/38.webp" },
 ];
 const byNum = Object.fromEntries(DUO.map(d => [d.n, d]));
 const byName = Object.fromEntries(DUO.map(d => [d.name, d]));
@@ -191,7 +193,7 @@ function auto(root = document.body){
   return () => mo.disconnect();
 }
 
-window.Duocode = { version: "1.1", animFor, list: DUO, STYLE, SYM, FOOD, EXCL, byNum, byName, byChar, pad2, parse, toHTML, fragment, render, auto, TOKEN };
+window.Duocode = { version: "1.2", animFor, list: DUO, STYLE, SYM, FOOD, EXCL, byNum, byName, byChar, pad2, parse, toHTML, fragment, render, auto, TOKEN };
 
 if (SCRIPT && SCRIPT.hasAttribute("data-auto")){
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => auto());
