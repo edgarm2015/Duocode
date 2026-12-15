@@ -1,4 +1,4 @@
-/*! Duocode v1.0 — the quirky emoji system. Add to any page:
+/*! Duocode v1.1 — the quirky emoji system. Add to any page:
  *  <script src="duocode/duocode.js" data-auto></script>
  *  data-auto turns every emoji and Duocode code on the page into Duocode art, including text added later.
  *  Or call Duocode.render(element) / Duocode.toHTML("hi D+02") yourself.
@@ -93,6 +93,9 @@ function parse(text){
 }
 
 
+// Most emojis get one of five moves; some get their own special one.
+const SPECIAL_ANIM = { eyes: "look" };
+const animFor = d => SPECIAL_ANIM[d.name] || "a" + (Math.abs(d.n) % 5);
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 // Build a DOM node for one parsed part (null for plain text).
@@ -108,7 +111,7 @@ function node(p){
       el.className = "duocode"; el.draggable = false;
     }
     if (p.big) el.classList.add("duocode-big");
-    if (p.anim) el.classList.add("duocode-anim", "duocode-a" + (Math.abs(p.d.n) % 5));
+    if (p.anim) el.classList.add("duocode-anim", "duocode-" + animFor(p.d));
     return el;
   }
   if (p.t === "nope"){ const s = document.createElement("span"); s.className = "duocode-nope"; s.title = "Not in Duocode yet"; return s; }
@@ -154,6 +157,8 @@ function injectCSS(){
 .duocode-big{width:3em;height:3em;vertical-align:-1em}
 .duocode-anim{animation:var(--duocode-a) 1.1s ease-in-out infinite;transform-origin:50% 80%}
 .duocode-a0{--duocode-a:duocode-wiggle}.duocode-a1{--duocode-a:duocode-bounce}.duocode-a2{--duocode-a:duocode-spin;transform-origin:50% 50%}.duocode-a3{--duocode-a:duocode-pulse;transform-origin:50% 50%}.duocode-a4{--duocode-a:duocode-shake}
+.duocode-look{--duocode-a:duocode-look;animation-duration:1.6s;transform-origin:50% 50%}
+@keyframes duocode-look{0%,38%{transform:scaleX(1)}50%,88%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
 @keyframes duocode-wiggle{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
 @keyframes duocode-bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-.4em) scaleY(1.05)}60%{transform:translateY(0) scaleY(.9)}}
 @keyframes duocode-spin{to{transform:rotate(360deg)}}
@@ -186,7 +191,7 @@ function auto(root = document.body){
   return () => mo.disconnect();
 }
 
-window.Duocode = { version: "1.0", list: DUO, STYLE, SYM, FOOD, EXCL, byNum, byName, byChar, pad2, parse, toHTML, fragment, render, auto, TOKEN };
+window.Duocode = { version: "1.1", animFor, list: DUO, STYLE, SYM, FOOD, EXCL, byNum, byName, byChar, pad2, parse, toHTML, fragment, render, auto, TOKEN };
 
 if (SCRIPT && SCRIPT.hasAttribute("data-auto")){
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => auto());
