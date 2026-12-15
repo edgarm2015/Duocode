@@ -8,7 +8,7 @@ Unicode: boring symbols. Duocode: (for some reason) so quirky.
 Add one line to the `<head>` of any page:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/edgarm2015/Duocode@main/duocode.js" data-auto></script>
+<script src="https://edgarm2015.github.io/Duocode/duocode.js" data-auto></script>
 ```
 
 Every emoji and Duocode code on the page becomes Duocode art, including text added later. Try it on `demo.html`.
