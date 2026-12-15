@@ -19,12 +19,13 @@ Every emoji and Duocode code on the page becomes Duocode art, including text add
 | --- | --- | --- |
 | `D+` | emoji | `D+70` ☕ |
 | `D-` | symbol | `D-07` ✅ |
+| `D#` | chess move rating | `D#09` ?? blunder |
 | `D~` | animated | `D~02` wiggling 😂, `D~49` 👀 looking left and right |
 | `D*` | giant | `D*20` huge 🔥 |
 | `D=a+b` | combo, half and half | `D=02+20` 😂🔥 |
 | `:name:` | by name | `:pord:` |
 
-Blocks: `D+01` everyday emojis · `D+100` Duocode exclusives (D+100 is pord, the secret third temperature; D+137 is pord triple banana split hot dog sauce) · `D+200` food · `D-01` symbols.
+Blocks: `D+01` everyday emojis · `D+100` Duocode exclusives (D+100 is pord, the secret third temperature; D+137 is pord triple banana split hot dog sauce) · `D+200` food · `D-01` symbols · `D#01` chess moves: brilliant, great, best, excellent, good, book, inaccuracy, mistake, blunder, miss, checkmate, forced.
 
 ## For games and apps
 
