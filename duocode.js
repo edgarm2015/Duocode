@@ -1,4 +1,4 @@
-/*! Duocode v1.3 — the quirky emoji system. Add to any page:
+/*! Duocode v1.4 — the quirky emoji system. Add to any page:
  *  <script src="duocode/duocode.js" data-auto></script>
  *  data-auto turns every emoji and Duocode code on the page into Duocode art, including text added later.
  *  Or call Duocode.render(element) / Duocode.toHTML("hi D+02") yourself.
@@ -51,7 +51,9 @@ const FOOD = [
   ["🥩","steak"],["🍤","shrimp"],["🥟","dumpling"],["🍱","bento"],["🍛","curry"],["🍚","rice"],
   ["🍰","shortcake"],["🥧","pie"],["🍼","bottle"],["🥛","milk"],["🍧","shavedice"],["🧂","salt"]];
 // Chess block: D#01 and up. Rate any message like a chess move.
-const CHESS = ["brilliant","great","best","excellent","good","book","inaccuracy","mistake","blunder","miss","checkmate","forced"];
+const CHESS = ["brilliant","great","best","excellent","good","book","inaccuracy","mistake","blunder","miss","checkmate","forced",
+  // Fan-made moves: blorne is so bad it breaks the physics of chess; spectacular forces the king into checkmate.
+  "blorne","spectacular"];
 const pad2 = n => String(n).padStart(2,"0");
 const DUO = [
   ...STYLE.map(([ch,name],i) => ({ n:i+1, code:"D+"+pad2(i+1), ch, name, src:BASE+`emoji/s/${pad2(i+1)}.webp` })),
@@ -99,7 +101,7 @@ function parse(text){
 
 
 // Most emojis get one of five moves; some get their own special one.
-const SPECIAL_ANIM = { eyes: "look" };
+const SPECIAL_ANIM = { eyes: "look", blorne: "a4", spectacular: "a3" };
 const animFor = d => SPECIAL_ANIM[d.name] || "a" + (Math.abs(d.n) % 5);
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -196,7 +198,7 @@ function auto(root = document.body){
   return () => mo.disconnect();
 }
 
-window.Duocode = { version: "1.3", animFor, CHESS, list: DUO, STYLE, SYM, FOOD, EXCL, byNum, byName, byChar, pad2, parse, toHTML, fragment, render, auto, TOKEN };
+window.Duocode = { version: "1.4", animFor, CHESS, list: DUO, STYLE, SYM, FOOD, EXCL, byNum, byName, byChar, pad2, parse, toHTML, fragment, render, auto, TOKEN };
 
 if (SCRIPT && SCRIPT.hasAttribute("data-auto")){
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => auto());
