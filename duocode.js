@@ -1,4 +1,4 @@
-/*! Duocode v1.9 — the quirky emoji system. Add to any page:
+/*! Duocode v1.10 — the quirky emoji system. Add to any page:
  *  <script src="duocode/duocode.js" data-auto></script>
  *  data-auto turns every emoji and Duocode code on the page into Duocode art, including text added later.
  *  Or call Duocode.render(element) / Duocode.toHTML("hi D+02") yourself.
@@ -8,7 +8,7 @@
 (function(){
 const SCRIPT = document.currentScript;
 const BASE = (SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/[^/]*$/, "") : "duocode/");
-const VERSION = "1.9";
+const VERSION = "1.10";
 // Duocode style: the emojis everyone knows, drawn the Duocode way.
 const STYLE = [
   ["😀","grin"],["😂","joy"],["😍","hearteyes"],["😎","cool"],["🤔","thinking"],["😭","sob"],
@@ -94,7 +94,7 @@ const strip = e => e.replace(/[\uFE0F\u200D]|\p{Emoji_Modifier}/gu, "");
 const byChar = Object.fromEntries(DUO.filter(d => d.ch).map(d => [strip(d.ch), d]));
 // Tokens: D=a+b combo, D+ D- D~ D* codes, :name:, any non-Duocode emoji (blocked), plain text.
 // D+ emoji, D- symbol, D~ animated emoji, D* giant emoji, D=a+b two emojis fused half and half.
-const TOKEN = /[dD]"([^"\n]{1,200})"|[dD]=(\d{1,3})\+(\d{1,3})(?!\d)|[dD]([+\-~*#!])(\d{1,3})(?!\d)|:([a-z0-9]+):|([\u2654-\u265F]|[\u{1F1E6}-\u{1F1FF}]{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*)/gu;
+const TOKEN = /[dD]"([^"\n]{1,200})"|[dD]=(\d{1,3})\+(\d{1,3})(?!\d)|[dD]([+\-~*#!])([~*]{0,2})(\d{1,3})(?!\d)|:([a-z0-9]+):|([\u2654-\u265F]|[\u{1F1E6}-\u{1F1FF}]{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*)/gu;
 
 function parse(text){
   const parts = []; let last = 0, m;
@@ -107,15 +107,17 @@ function parse(text){
       const a = byNum[+m[2]], b = byNum[+m[3]];
       parts.push(a && b ? {t:"duo", d:a, d2:b} : {t:"bad", v:m[0]});
     } else if (m[4] !== undefined){
-      const sign = m[4], n = +m[5];
+      // D!~03: block sign, then optional ~ (animated) and * (giant). D~02 and D*02 are emoji shortcuts.
+      let sign = m[4], mods = m[5], n = +m[6];
+      if (sign === "~" || sign === "*"){ mods = sign + mods; sign = "+"; }
       const d = byNum[sign === "-" ? -n : sign === "#" ? 1000 + n : sign === "!" ? 2000 + n : n];
-      parts.push(d ? {t:"duo", d, anim: sign === "~", big: sign === "*"} : {t:"bad", v:m[0]});
-    } else if (m[6] !== undefined){
-      const d = byName[m[6]];
+      parts.push(d ? {t:"duo", d, anim: mods.includes("~"), big: mods.includes("*")} : {t:"bad", v:m[0]});
+    } else if (m[7] !== undefined){
+      const d = byName[m[7]];
       parts.push(d ? {t:"duo", d} : {t:"text", v:m[0]});
     } else {
-      const d = byChar[strip(m[7])];
-      parts.push(d ? {t:"duo", d} : {t:"nope", v:m[7]});
+      const d = byChar[strip(m[8])];
+      parts.push(d ? {t:"duo", d} : {t:"nope", v:m[8]});
     }
     last = TOKEN.lastIndex;
   }
@@ -125,7 +127,8 @@ function parse(text){
 
 
 // Most emojis get one of five moves; some get their own special one.
-const SPECIAL_ANIM = { eyes: "look", blorne: "a4", spectacular: "a3", flappymozz: "flap" };
+const SPECIAL_ANIM = { eyes: "look", blorne: "a4", spectacular: "a3", flappymozz: "flap",
+  whiterook: "slide", blackrook: "slide", whiteknight: "lhop", blackknight: "lhop" };
 const animFor = d => SPECIAL_ANIM[d.name] || "a" + (Math.abs(d.n) % 5);
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -200,6 +203,10 @@ function injectCSS(){
 .duocode-a0{--duocode-a:duocode-wiggle}.duocode-a1{--duocode-a:duocode-bounce}.duocode-a2{--duocode-a:duocode-spin;transform-origin:50% 50%}.duocode-a3{--duocode-a:duocode-pulse;transform-origin:50% 50%}.duocode-a4{--duocode-a:duocode-shake}
 .duocode-flap{--duocode-a:duocode-flap;animation-duration:.9s;animation-timing-function:linear;transform-origin:50% 50%}
 @keyframes duocode-flap{0%{transform:translateY(.1em) rotate(18deg)}18%{transform:translateY(-.45em) rotate(-22deg)}45%{transform:translateY(-.5em) rotate(-8deg)}100%{transform:translateY(.1em) rotate(22deg)}}
+@keyframes duocode-slide{0%,100%{transform:translateX(0)}25%{transform:translateX(.6em)}50%{transform:translateX(0)}75%{transform:translateX(-.6em)}}
+@keyframes duocode-lhop{0%,100%{transform:translate(0,0)}35%{transform:translate(0,-.7em)}65%{transform:translate(.4em,-.7em)}85%{transform:translate(.4em,0)}}
+.duocode-slide{--duocode-a:duocode-slide;animation-duration:1.4s}
+.duocode-lhop{--duocode-a:duocode-lhop;animation-duration:1.3s}
 .duocode-look{--duocode-a:duocode-look;animation-duration:1.6s;transform-origin:50% 50%}
 @keyframes duocode-look{0%,38%{transform:scaleX(1)}50%,88%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
 @keyframes duocode-wiggle{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}

@@ -29,6 +29,10 @@ Every emoji and Duocode code on the page becomes Duocode art, including text add
 
 Blocks: `D+01` everyday emojis (D+73 sea & phone batch) · `D+100` Duocode exclusives (D+100 is pord, the secret third temperature; D+137 is pord triple banana split hot dog sauce; D+138 is flappy mozzarella sticks; D+139 is dumb phone) · `D+200` food · `D-01` symbols · `D!01` chess pieces (white then black: king, queen, rook, bishop, knight, pawn) · `D#01` chess moves: brilliant, great, best, excellent, good, book, inaccuracy, mistake, blunder, miss, checkmate, forced, plus the fan-made blorne (D#13, so bad it breaks the physics of chess, purple with the curly symbol) and spectacular (D#14).
 
+## Mix and match
+
+Add `~` (animated) and/or `*` (giant) after any block sign: `D!~03` sliding rook, `D!~05` knight hopping in an L, `D#*09` giant blunder, `D-~07` animated check, `D!~*02` giant animated queen.
+
 ## Duocode font
 
 - Glossy letters: write `D"any text"`. Covers A–Z, 0–9 and £ § [ ] € ° × = ? ! @ # $ % & * ( ) + - / < > { } ~ ^ : ; , . _ | ' " ÷
