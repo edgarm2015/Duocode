@@ -1,14 +1,14 @@
-/*! Duocode v1.8 — the quirky emoji system. Add to any page:
+/*! Duocode v1.9 — the quirky emoji system. Add to any page:
  *  <script src="duocode/duocode.js" data-auto></script>
  *  data-auto turns every emoji and Duocode code on the page into Duocode art, including text added later.
  *  Or call Duocode.render(element) / Duocode.toHTML("hi D+02") yourself.
  *  Font: D"hello" for glossy letters, or font-family: Duocode in CSS.
- *  Codes: D+ emoji · D# chess move · D- symbol · D~ animated · D* giant · D=a+b combo · :name:
+ *  Codes: D+ emoji · D# chess move · D! chess piece · D- symbol · D~ animated · D* giant · D=a+b combo · :name:
  */
 (function(){
 const SCRIPT = document.currentScript;
 const BASE = (SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/[^/]*$/, "") : "duocode/");
-const VERSION = "1.8";
+const VERSION = "1.9";
 // Duocode style: the emojis everyone knows, drawn the Duocode way.
 const STYLE = [
   ["😀","grin"],["😂","joy"],["😍","hearteyes"],["😎","cool"],["🤔","thinking"],["😭","sob"],
@@ -63,6 +63,9 @@ const FOOD = [
 const CHESS = ["brilliant","great","best","excellent","good","book","inaccuracy","mistake","blunder","miss","checkmate","forced",
   // Fan-made moves: blorne is so bad it breaks the physics of chess; spectacular forces the king into checkmate.
   "blorne","spectacular"];
+// Chess pieces: D!01 and up. White then black: king, queen, rook, bishop, knight, pawn.
+const PIECES = [["♔","whiteking"],["♕","whitequeen"],["♖","whiterook"],["♗","whitebishop"],["♘","whiteknight"],["♙","whitepawn"],
+  ["♚","blackking"],["♛","blackqueen"],["♜","blackrook"],["♝","blackbishop"],["♞","blackknight"],["♟","blackpawn"]];
 const pad2 = n => String(n).padStart(2,"0");
 const DUO = [
   ...STYLE.map(([ch,name],i) => ({ n:i+1, code:"D+"+pad2(i+1), ch, name, src:BASE+`emoji/s/${pad2(i+1)}.webp` })),
@@ -71,6 +74,7 @@ const DUO = [
   // Exclusives live at D+100 and up. D+100 is pord, the secret third temperature.
   { n:100, code:"D+100", ch:null, name:"pord", src:BASE+"emoji/e/37.webp" },
   ...EXCL.map((name,i) => ({ n:101+i, code:"D+"+(101+i), ch:null, name, src:BASE+`emoji/e/${pad2(i+1)}.webp` })),
+  ...PIECES.map(([ch,name],i) => ({ n:2000+i+1, code:"D!"+pad2(i+1), ch, name, block:"pieces", src:BASE+`emoji/p/${pad2(i+1)}.webp` })),
   ...CHESS.map((name,i) => ({ n:1000+i+1, code:"D#"+pad2(i+1), ch:null, name, block:"chess", src:BASE+`emoji/c/${pad2(i+1)}.webp` })),
   // D+137: pord triple banana split hot dog sauce, invented by hsrelo. Cooked at pleccative 379 pord celsius until purple.
   { n:137, code:"D+137", ch:null, name:"pordsplit", src:BASE+"emoji/e/38.webp" },
@@ -90,7 +94,7 @@ const strip = e => e.replace(/[\uFE0F\u200D]|\p{Emoji_Modifier}/gu, "");
 const byChar = Object.fromEntries(DUO.filter(d => d.ch).map(d => [strip(d.ch), d]));
 // Tokens: D=a+b combo, D+ D- D~ D* codes, :name:, any non-Duocode emoji (blocked), plain text.
 // D+ emoji, D- symbol, D~ animated emoji, D* giant emoji, D=a+b two emojis fused half and half.
-const TOKEN = /[dD]"([^"\n]{1,200})"|[dD]=(\d{1,3})\+(\d{1,3})(?!\d)|[dD]([+\-~*#])(\d{1,3})(?!\d)|:([a-z0-9]+):|([\u{1F1E6}-\u{1F1FF}]{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*)/gu;
+const TOKEN = /[dD]"([^"\n]{1,200})"|[dD]=(\d{1,3})\+(\d{1,3})(?!\d)|[dD]([+\-~*#!])(\d{1,3})(?!\d)|:([a-z0-9]+):|([\u2654-\u265F]|[\u{1F1E6}-\u{1F1FF}]{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*)/gu;
 
 function parse(text){
   const parts = []; let last = 0, m;
@@ -104,7 +108,7 @@ function parse(text){
       parts.push(a && b ? {t:"duo", d:a, d2:b} : {t:"bad", v:m[0]});
     } else if (m[4] !== undefined){
       const sign = m[4], n = +m[5];
-      const d = byNum[sign === "-" ? -n : sign === "#" ? 1000 + n : n];
+      const d = byNum[sign === "-" ? -n : sign === "#" ? 1000 + n : sign === "!" ? 2000 + n : n];
       parts.push(d ? {t:"duo", d, anim: sign === "~", big: sign === "*"} : {t:"bad", v:m[0]});
     } else if (m[6] !== undefined){
       const d = byName[m[6]];
@@ -234,7 +238,7 @@ function auto(root = document.body){
   return () => mo.disconnect();
 }
 
-window.Duocode = { version: VERSION, FONT_CHARS, fontSrc, animFor, CHESS, list: DUO, STYLE, SYM, FOOD, EXCL, byNum, byName, byChar, pad2, parse, toHTML, fragment, render, auto, TOKEN };
+window.Duocode = { version: VERSION, PIECES, FONT_CHARS, fontSrc, animFor, CHESS, list: DUO, STYLE, SYM, FOOD, EXCL, byNum, byName, byChar, pad2, parse, toHTML, fragment, render, auto, TOKEN };
 
 if (SCRIPT && SCRIPT.hasAttribute("data-auto")){
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => auto());
