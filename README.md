@@ -26,7 +26,7 @@ Every emoji and Duocode code on the page becomes Duocode art, including text add
 | `D"text"` | glossy Duocode font | `D"hello!"` |
 | `:name:` | by name | `:pord:` |
 
-Blocks: `D+01` everyday emojis (D+73 sea & phone batch) · `D+100` Duocode exclusives (D+100 is pord, the secret third temperature; D+137 is pord triple banana split hot dog sauce; D+138 is flappy mozzarella sticks) · `D+200` food · `D-01` symbols · `D#01` chess moves: brilliant, great, best, excellent, good, book, inaccuracy, mistake, blunder, miss, checkmate, forced, plus the fan-made blorne (D#13, so bad it breaks the physics of chess, purple with the curly symbol) and spectacular (D#14).
+Blocks: `D+01` everyday emojis (D+73 sea & phone batch) · `D+100` Duocode exclusives (D+100 is pord, the secret third temperature; D+137 is pord triple banana split hot dog sauce; D+138 is flappy mozzarella sticks; D+139 is dumb phone) · `D+200` food · `D-01` symbols · `D#01` chess moves: brilliant, great, best, excellent, good, book, inaccuracy, mistake, blunder, miss, checkmate, forced, plus the fan-made blorne (D#13, so bad it breaks the physics of chess, purple with the curly symbol) and spectacular (D#14).
 
 ## Duocode font
 

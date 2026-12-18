@@ -1,4 +1,4 @@
-/*! Duocode v1.7 — the quirky emoji system. Add to any page:
+/*! Duocode v1.8 — the quirky emoji system. Add to any page:
  *  <script src="duocode/duocode.js" data-auto></script>
  *  data-auto turns every emoji and Duocode code on the page into Duocode art, including text added later.
  *  Or call Duocode.render(element) / Duocode.toHTML("hi D+02") yourself.
@@ -8,7 +8,7 @@
 (function(){
 const SCRIPT = document.currentScript;
 const BASE = (SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/[^/]*$/, "") : "duocode/");
-const VERSION = "1.7";
+const VERSION = "1.8";
 // Duocode style: the emojis everyone knows, drawn the Duocode way.
 const STYLE = [
   ["😀","grin"],["😂","joy"],["😍","hearteyes"],["😎","cool"],["🤔","thinking"],["😭","sob"],
@@ -76,6 +76,8 @@ const DUO = [
   { n:137, code:"D+137", ch:null, name:"pordsplit", src:BASE+"emoji/e/38.webp" },
   // D+138: flappy mozzarella stick, by hsrelo. It's a mozzarella stick. It has wings.
   { n:138, code:"D+138", ch:null, name:"flappymozz", src:BASE+"emoji/e/39.webp" },
+  // D+139: dumb phone. Not a smartphone. Separated.
+  { n:139, code:"D+139", ch:null, name:"dumbphone", src:BASE+"emoji/e/40.webp" },
 ];
 // New version, new picture addresses, so browsers never show an outdated emoji.
 for (const d of DUO) d.src += "?v=" + VERSION;
