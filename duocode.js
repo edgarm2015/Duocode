@@ -1,4 +1,4 @@
-/*! Duocode v1.10 — the quirky emoji system. Add to any page:
+/*! Duocode v1.11 — the quirky emoji system. Add to any page:
  *  <script src="duocode/duocode.js" data-auto></script>
  *  data-auto turns every emoji and Duocode code on the page into Duocode art, including text added later.
  *  Or call Duocode.render(element) / Duocode.toHTML("hi D+02") yourself.
@@ -8,7 +8,7 @@
 (function(){
 const SCRIPT = document.currentScript;
 const BASE = (SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/[^/]*$/, "") : "duocode/");
-const VERSION = "1.10";
+const VERSION = "1.11";
 // Duocode style: the emojis everyone knows, drawn the Duocode way.
 const STYLE = [
   ["😀","grin"],["😂","joy"],["😍","hearteyes"],["😎","cool"],["🤔","thinking"],["😭","sob"],
@@ -29,7 +29,8 @@ const STYLE = [
   ["🫧","bubbles"],["🪣","bucket"],["🐟","fish"],["🦀","crab"],["🐙","octopus"],["🐳","whale"],
   ["🦈","shark"],["🏝","island"],["⚓","anchor"],["⛵","sailboat"],["🌴","palm"],["🧭","compass"],
   ["🐠","tropicalfish"],["🐡","blowfish"],["🦞","lobster"],["🦐","prawn"],["🐚","shell"],["🪸","coral"],
-  ["⛱","umbrella"],["🛟","lifering"],["🌅","sunset"],["📱","smartphone"],["💰","moneybag"],["","treasure"]];
+  ["⛱","umbrella"],["🛟","lifering"],["🌅","sunset"],["📱","smartphone"],["💰","moneybag"],["","treasure"],
+  ["😇","angel"],["😈","devil"]];
 // Duocode exclusives: emojis that only exist in Duocode.
 const EXCL = ["blobduo","melty","smugcube","moonwink","raincloud","dizzystar",
   "coolduck","axolotl","froggo","catloaf","rocketsnail","flameking",
@@ -68,7 +69,8 @@ const PIECES = [["♔","whiteking"],["♕","whitequeen"],["♖","whiterook"],["�
   ["♚","blackking"],["♛","blackqueen"],["♜","blackrook"],["♝","blackbishop"],["♞","blackknight"],["♟","blackpawn"]];
 const pad2 = n => String(n).padStart(2,"0");
 const DUO = [
-  ...STYLE.map(([ch,name],i) => ({ n:i+1, code:"D+"+pad2(i+1), ch, name, src:BASE+`emoji/s/${pad2(i+1)}.webp` })),
+  // D+01–D+99, then the everyday block continues at D+300 so it never collides with exclusives (D+100) or food (D+200).
+  ...STYLE.map(([ch,name],i) => { const n = i < 99 ? i+1 : 300 + (i-99); return { n, code:"D+"+pad2(n), ch, name, src:BASE+`emoji/s/${pad2(i+1)}.webp` }; }),
   ...SYM.map(([ch,name],i) => ({ n:-(i+1), code:"D-"+pad2(i+1), ch, name, block:"sym", src:BASE+`emoji/y/${pad2(i+1)}.webp` })),
   ...FOOD.map(([ch,name],i) => ({ n:200+i, code:"D+"+(200+i), ch, name, block:"food", src:BASE+`emoji/f/${pad2(i+1)}.webp` })),
   // Exclusives live at D+100 and up. D+100 is pord, the secret third temperature.
@@ -82,6 +84,8 @@ const DUO = [
   { n:138, code:"D+138", ch:null, name:"flappymozz", src:BASE+"emoji/e/39.webp" },
   // D+139: dumb phone. Not a smartphone. Separated.
   { n:139, code:"D+139", ch:null, name:"dumbphone", src:BASE+"emoji/e/40.webp" },
+  // D+140: angeldevil, half angel half devil. "I could be your angel, or your devil."
+  { n:140, code:"D+140", ch:null, name:"angeldevil", src:BASE+"emoji/e/41.webp" },
 ];
 // New version, new picture addresses, so browsers never show an outdated emoji.
 for (const d of DUO) d.src += "?v=" + VERSION;
